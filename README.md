@@ -4,6 +4,22 @@
 
 Compare Unity builds and explore asset size changes in a standalone HTML treemap.
 
+## Package installation
+
+Install the .NET 10 tool from [NuGet.org](https://www.nuget.org/packages/Srktnc.BuildLens/0.1.0).
+
+```sh
+dotnet tool install --global Srktnc.BuildLens --version 0.1.0
+```
+
+With [Homebrew](https://github.com/srktnc/homebrew-packages#homebrew), review the [formula](https://github.com/srktnc/homebrew-packages/blob/main/Formula/buildlens.rb) before trusting it.
+
+```sh
+brew tap srktnc/packages
+brew trust --formula srktnc/packages/buildlens
+brew install srktnc/packages/buildlens
+```
+
 ## Compare builds
 
 Download the .nupkg from Releases into packages, then use the .NET 10 SDK.
