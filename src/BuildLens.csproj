@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>buildlens</ToolCommandName>
+    <PackageId>Srktnc.BuildLens</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Serkan Tunç</Authors>
+    <Description>Compare Unity builds and explore asset size changes in a standalone HTML treemap.</Description>
+    <RepositoryUrl>https://github.com/srktnc/buildlens</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <EmbeddedResource Include="../docs/index.html" LogicalName="report.html" />
+  </ItemGroup>
+</Project>

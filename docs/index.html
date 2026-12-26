@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BuildLens · srktnc</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --accent: #75cffb;
+        --muted: #a8b4c5;
+        --line: #33404f;
+        --panel: #18212d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101722;
+        color: #eef2fa;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        margin: auto;
+        width: min(1100px, 92%);
+        padding-bottom: 48px;
+      }
+      header,
+      nav,
+      .row,
+      .tools,
+      footer {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 36px;
+        border-bottom: 0;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      a:hover {
+        text-decoration: none;
+      }
+      header strong,
+      .eyebrow,
+      small,
+      footer {
+        font:
+          600 12px ui-monospace,
+          monospace;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      header strong:before {
+        content: "";
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        background: var(--accent);
+        box-shadow:
+          6px -5px 0 -2px #101722,
+          6px -5px 0 0 var(--accent);
+        margin-right: 18px;
+      }
+      h1 {
+        letter-spacing: -0.055em;
+        font-size: clamp(42px, 7vw, 78px);
+        margin: 25px 0 0;
+        line-height: 1.2;
+      }
+      h2 {
+        letter-spacing: -0.03em;
+        font-size: 21px;
+        margin: 0 0 14px;
+      }
+      p {
+        color: var(--muted);
+        max-width: 78ch;
+        margin: 0.7em 0 1.35em;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        border: 1px solid #556375;
+        border-radius: 8px;
+        color: inherit;
+        background: #202d3d;
+        padding: 9px 14px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      .upload {
+        cursor: pointer;
+      }
+      button:hover,
+      .upload:hover {
+        border-color: var(--accent);
+      }
+      button.active,
+      .upload {
+        background: var(--accent);
+        color: #101722;
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      .tools {
+        margin: 24px 0 16px;
+        gap: 8px;
+      }
+      .stats,
+      .split {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+      .split {
+        grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      }
+      section,
+      .stat {
+        min-width: 0;
+        padding: 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow-wrap: anywhere;
+      }
+      .stat b {
+        display: block;
+        font:
+          600 clamp(22px, 3vw, 30px) ui-monospace,
+          monospace;
+        color: var(--accent);
+        margin-top: 8px;
+      }
+      .row {
+        justify-content: space-between;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        gap: 5px;
+      }
+      .row span {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .row b {
+        font-family: monospace;
+        color: var(--accent);
+      }
+      .bar {
+        height: 6px;
+        border-radius: 10px;
+        background: var(--accent);
+        margin-top: 3px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        touch-action: none;
+      }
+      #notice {
+        font:
+          13px ui-monospace,
+          monospace;
+        color: var(--accent);
+        margin: 14px 0;
+        overflow-wrap: anywhere;
+      }
+      .timeline {
+        max-height: 480px;
+        overflow: auto;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .chip {
+        padding: 5px 9px;
+        border-radius: 6px;
+        background: #26364a;
+        font-size: 12px;
+      }
+      @media (max-width: 540px) {
+        section,
+        .stat {
+          padding: 13px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        nav {
+          gap: 9px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>srktnc / .NET 10</strong>
+        <nav>
+          <a href="https://github.com/srktnc/buildlens#readme">Guide</a
+          ><a href="https://github.com/srktnc/buildlens/releases/latest"
+            >Download ↗</a
+          >
+        </nav>
+      </header>
+      <h1>BuildLens</h1>
+      <p>
+        Compare Unity builds and explore asset size changes in a standalone HTML
+        treemap.
+      </p>
+      <div id="tools" class="tools"></div>
+      <div id="notice" role="status"></div>
+      <div id="stats" class="stats"></div>
+      <div id="view"></div>
+      <footer>v0.1.0 · MIT<span>Local processing · no uploads</span></footer>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        tools = $("tools"),
+        view = $("view"),
+        notice = $("notice");
+      function el(tag, parent, text, cls) {
+        const e = document.createElement(tag);
+        if (text !== undefined) e.textContent = text;
+        if (cls) e.className = cls;
+        if (parent) parent.append(e);
+        return e;
+      }
+      function button(text, fn, parent = tools) {
+        const b = el("button", parent, text);
+        b.onclick = fn;
+        return b;
+      }
+      function stats(values) {
+        $("stats").replaceChildren();
+        for (const [k, v] of Object.entries(values)) {
+          const a = el("div", $("stats"), undefined, "stat");
+          el("small", a, k);
+          el("b", a, v);
+        }
+      }
+      function panel(title, parent = view) {
+        let p = el("section", parent);
+        el("h2", p, title);
+        return p;
+      }
+      function row(p, k, v) {
+        let r = el("div", p, undefined, "row");
+        el("span", r, k);
+        el("b", r, v);
+        return r;
+      }
+      function sizes(v) {
+        let a = Math.abs(v),
+          i = 0;
+        while (a >= 1024 && i < 4) {
+          a /= 1024;
+          i++;
+        }
+        return (
+          (v < 0 ? "−" : "") +
+          a.toFixed(i ? 2 : 0) +
+          " " +
+          ["B", "KiB", "MiB", "GiB", "TiB"][i]
+        );
+      }
+      function bars(
+        title,
+        entries,
+        parent = view,
+        fmt = String,
+        sorted = true,
+      ) {
+        const p = panel(title, parent);
+        if (sorted) entries.sort((a, b) => b[1] - a[1]);
+        let max = 1;
+        for (const [, v] of entries) max = Math.max(max, Math.abs(v));
+        for (const [k, v] of entries.slice(0, 16)) {
+          row(p, k, fmt(v));
+          let b = el("div", p, undefined, "bar");
+          b.style.width = (100 * Math.abs(v)) / max + "%";
+          if (v < 0) b.style.background = "#ff9378";
+        }
+        return p;
+      }
+      const report = /*REPORT*/null;
+      const sample = {
+        compared: true,
+        items: [
+          ["Environment/Cliff.png", 8400000, 6300000, "Textures"],
+          ["Audio/River.wav", 5200000, 5900000, "Audio"],
+          ["Heroes/Scout.fbx", 4700000, 3400000, "Meshes"],
+          ["FX/Glass.shader", 3100000, 0, "Shaders"],
+          ["Environment/Fire.png", 2200000, 2700000, "Textures"],
+          ["Audio/Wind.wav", 1900000, 2100000, "Audio"],
+          ["Props/Cup.fbx", 930000, 1200000, "Meshes"],
+          ["UI/Logo.png", 0, 1200000, "Textures"],
+        ].map(([path, bytes, previous, group]) => ({
+          path: "Assets/" + path,
+          bytes,
+          previous,
+          group,
+        })),
+      };
+      function render(d) {
+        if (!Array.isArray(d.items)) throw Error();
+        const total = d.items.reduce((s, x) => s + x.bytes, 0),
+          before = d.items.reduce((s, x) => s + (x.previous || 0), 0);
+        const diff = (v) => (v > 0 ? "+" : "") + sizes(v);
+        stats(
+          d.apk
+            ? {
+                "APK size": sizes(d.apk),
+                "Compressed entries": sizes(total),
+                Unpacked: sizes(d.raw),
+                Files: d.items.length,
+              }
+            : {
+                "Listed assets": sizes(total),
+                Paths: d.items.length,
+                Before: d.compared ? sizes(before) : "—",
+                Change: d.compared ? diff(total - before) : "—",
+              },
+        );
+        const groups = new Map();
+        for (const x of d.items)
+          groups.set(x.group, (groups.get(x.group) || 0) + x.bytes);
+        let layout = panel(
+            d.apk ? "Compressed size by entry" : "Asset map · current build",
+          ),
+          caption = el(
+            "p",
+            layout,
+            "Select a tile to see its path. Areas follow byte size.",
+          );
+        const map = el("div", layout);
+        map.style =
+          "position:relative;height:clamp(230px,38vw,380px);overflow:hidden";
+        const controls = el("div", view, undefined, "tools");
+        const search = el("input", controls);
+        search.placeholder = "Find a path";
+        search.type = "search";
+        search.ariaLabel = "Find a path";
+        const group = el("select", controls);
+        group.ariaLabel = "Asset category";
+        el("option", group, "All categories");
+        for (const g of groups.keys()) el("option", group, g);
+        const order = el("select", controls);
+        order.ariaLabel = "Sort files";
+        el("option", order, "Largest first");
+        if (d.compared) el("option", order, "Largest change");
+        if (d.apk) el("option", order, "Unpacked first");
+        const pair = el("div", view, undefined, "split"),
+          list = panel("Top files", pair);
+        bars("By category", [...groups], pair, sizes);
+        function draw() {
+          list.replaceChildren();
+          map.replaceChildren();
+          const arr = d.items
+            .filter(
+              (x) =>
+                (!group.selectedIndex || group.value === x.group) &&
+                x.path.toLowerCase().includes(search.value.toLowerCase()),
+            )
+            .sort((a, b) => b.bytes - a.bytes);
+          const top = arr.filter((x) => x.bytes > 0).slice(0, 100);
+          const rest = arr.slice(top.length).reduce((s, x) => s + x.bytes, 0);
+          if (rest)
+            top.push({ path: "All other files", bytes: rest, group: "Other" });
+          const palette = [
+            "#75cffb",
+            "#9fe6ca",
+            "#ffc178",
+            "#c2b1fc",
+            "#e19ec0",
+            "#f4e999",
+            "#bad1e6",
+          ];
+          function tile(a, x, y, w, h) {
+            if (!a.length) return;
+            if (a.length === 1) {
+              const f = a[0],
+                name = f.path.split("/").pop(),
+                desc = f.path + " · " + sizes(f.bytes);
+              const b = button(name, () => (caption.textContent = desc), map);
+              b.style =
+                "position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1px solid #18212d;border-radius:4px;font-size:12px;font-weight:650;color:#101722;padding:0;left:" +
+                x +
+                "%;top:" +
+                y +
+                "%;width:" +
+                w +
+                "%;height:" +
+                h +
+                "%;background:" +
+                palette[
+                  [...groups.keys(), "Other"].indexOf(f.group) % palette.length
+                ];
+              b.title = desc;
+              b.onpointerenter = () => (caption.textContent = desc);
+              return;
+            }
+            let sum = a.reduce((s, f) => s + f.bytes, 0),
+              v = 0,
+              k = 0;
+            while (k < a.length - 1 && v < sum / 2) v += a[k++].bytes;
+            let ratio = v / sum,
+              wide = w * map.clientWidth > h * map.clientHeight;
+            tile(
+              a.slice(0, k),
+              x,
+              y,
+              wide ? w * ratio : w,
+              wide ? h : h * ratio,
+            );
+            tile(
+              a.slice(k),
+              x + (wide ? w * ratio : 0),
+              y + (wide ? 0 : h * ratio),
+              wide ? w * (1 - ratio) : w,
+              wide ? h : h * (1 - ratio),
+            );
+          }
+          tile(top, 0, 0, 100, 100);
+          if (!top.length) el("p", map, "No current files in this selection.");
+          if (order.selectedIndex)
+            arr.sort((a, b) =>
+              d.apk
+                ? b.raw - a.raw
+                : Math.abs(b.bytes - b.previous) -
+                  Math.abs(a.bytes - a.previous),
+            );
+          el("h2", list, "Files · " + arr.length + " matched");
+          for (const a of arr.slice(0, 50))
+            row(
+              list,
+              a.path,
+              sizes(a.bytes) +
+                (d.compared
+                  ? "  (" + diff(a.bytes - a.previous) + ")"
+                  : d.apk
+                    ? " / " + sizes(a.raw) + " raw"
+                    : ""),
+            );
+          if (arr.length > 50)
+            el(
+              "p",
+              list,
+              "First 50 files shown. Narrow the selection using the search field.",
+            );
+        }
+        search.oninput = group.onchange = order.onchange = draw;
+        draw();
+      }
+
+      function openReport(data, name) {
+        try {
+          view.replaceChildren();
+          $("stats").replaceChildren();
+          notice.textContent = name;
+          render(data);
+        } catch (e) {
+          notice.textContent =
+            "Unsupported report. Load a BuildLens JSON file.";
+          view.replaceChildren();
+        }
+      }
+      const pick = el("input", tools);
+      pick.type = "file";
+      pick.accept = ".json";
+      pick.hidden = true;
+      button("Open JSON", () => pick.click()).className = "upload";
+      button("Demo data", () => openReport(sample, "Sample data"));
+      pick.onchange = async () => {
+        const f = pick.files[0];
+        if (!f) return;
+        try {
+          if (f.size > 32000000) throw Error();
+          openReport(JSON.parse(await f.text()), f.name);
+        } catch {
+          notice.textContent = "Choose a valid JSON report under 32 MB.";
+        }
+        pick.value = "";
+      };
+      openReport(report ?? sample, report ? "Local report" : "Sample data");
+    </script>
+  </body>
+</html>
